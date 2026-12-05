@@ -109,7 +109,12 @@ if not DEBUG:
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media")))
-PHOTO_UPLOADS_OPEN = os.environ.get("PHOTO_UPLOADS_OPEN", "").lower() in {"1", "true", "yes"}
+PHOTO_UPLOADS_OPEN_DEFAULT = (
+    "true" if IS_VERCEL and os.environ.get("VERCEL_ENV") == "production" else ""
+)
+PHOTO_UPLOADS_OPEN = os.environ.get(
+    "PHOTO_UPLOADS_OPEN", PHOTO_UPLOADS_OPEN_DEFAULT
+).lower() in {"1", "true", "yes"}
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 if not DEBUG:

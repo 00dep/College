@@ -32,6 +32,8 @@ The new PostgreSQL database starts empty, so add the site's admin-managed conten
 again after the first deployment.
 
 Public photo uploads are limited to 4 MB to fit within Vercel Functions' request-body limit.
+Uploads are open on Vercel Production for testing before the fest. Set
+`PHOTO_UPLOADS_OPEN=false` in Vercel to close them until the event-time gate opens.
 
 ## Render alternative
 
