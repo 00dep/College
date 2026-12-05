@@ -1,6 +1,8 @@
 from io import BytesIO
+import os
 import tempfile
 from datetime import datetime
+from types import SimpleNamespace
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -9,6 +11,32 @@ from django.test import TestCase, override_settings
 from PIL import Image
 
 from .models import CommunityPhoto
+from .storage import VercelBlobStorage
+
+
+class VercelBlobStorageTests(TestCase):
+    @patch("fest.storage.blob.put_blob")
+    def test_saves_public_blob_and_builds_delivery_url_from_store_id(self, put_blob):
+        pathname = "gallery/fest-unique.png"
+        put_blob.return_value = SimpleNamespace(pathname=pathname)
+        image = SimpleUploadedFile("fest.png", b"image bytes", content_type="image/png")
+
+        storage = VercelBlobStorage()
+        stored_name = storage.save("gallery/fest.png", image)
+
+        self.assertEqual(stored_name, pathname)
+        self.assertEqual(put_blob.call_args.kwargs["access"], "public")
+        self.assertEqual(put_blob.call_args.kwargs["content_type"], "image/png")
+        with patch.dict(os.environ, {"BLOB_STORE_ID": "store"}):
+            self.assertEqual(
+                storage.url(stored_name),
+                "https://store.public.blob.vercel-storage.com/gallery/fest-unique.png",
+            )
+
+    def test_existing_delivery_urls_do_not_require_blob_lookup(self):
+        public_url = "https://store.public.blob.vercel-storage.com/gallery/fest.png"
+
+        self.assertEqual(VercelBlobStorage().url(public_url), public_url)
 
 
 class CommunityPhotoUploadTests(TestCase):

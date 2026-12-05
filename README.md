@@ -18,7 +18,29 @@ python manage.py runserver
 Admin e ge Site settings (1ta row), Highlights, Artists, Ticket types, FAQs add koro.
 Registrations admin e dekhte parba.
 
-## Deploy to Render
+## Deploy to Vercel
+
+1. Import this repository into Vercel. Keep the project root at the repository root; Vercel detects the Django `manage.py` application.
+2. Add a PostgreSQL database through the Vercel Marketplace (for example, Neon) and make sure its `DATABASE_URL` is available to the project.
+3. Generate a `SECRET_KEY` and add it as an environment variable. Set `DEBUG` to `false`.
+4. Create a **public** Vercel Blob store and connect it to this Vercel project. The Blob SDK uses the store's environment credentials; do not put credentials in the repository.
+5. Deploy the project. Vercel serves collected static assets, while gallery and admin-uploaded images are stored in Blob.
+6. To initialize the database or create an admin user, install the Vercel CLI, link this local project with `vercel link`, and run:
+
+   ```powershell
+   vercel env pull .env.local --environment=production
+   .\.venv\Scripts\python.exe manage.py migrate
+   .\.venv\Scripts\python.exe manage.py createsuperuser
+   ```
+
+   `manage.py` loads `.env.local` for these commands. Visit `https://<your-project>.vercel.app/admin/` to manage the site and photos.
+
+The new PostgreSQL database starts empty, so add the site's admin-managed content
+again after the first deployment.
+
+Public photo uploads are limited to 4 MB to fit within Vercel Functions' request-body limit.
+
+## Render alternative
 
 1. Put only this Django project in a dedicated GitHub repository. Do not push its parent or home directory. Keep `render.yaml` at the repository root.
 2. In Render, choose **New → Blueprint** and connect the repository.

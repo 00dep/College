@@ -29,6 +29,6 @@ class CommunityPhotoForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data["image"]
-        if image.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("Photo must be 5 MB or smaller.")
+        if image.size > 4 * 1024 * 1024:
+            raise forms.ValidationError("Photo must be 4 MB or smaller.")
         return image

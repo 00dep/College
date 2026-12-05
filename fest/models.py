@@ -27,7 +27,7 @@ class SiteSettings(models.Model):
 
 
 class AboutPhoto(models.Model):
-    image = models.ImageField(upload_to="about/")
+    image = models.ImageField(upload_to="about/", max_length=500)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -35,7 +35,7 @@ class AboutPhoto(models.Model):
 
 
 class CommunityPhoto(models.Model):
-    image = models.ImageField(upload_to="gallery/%Y/%m/")
+    image = models.ImageField(upload_to="gallery/%Y/%m/", max_length=500)
     name = models.CharField(max_length=60, blank=True)
     caption = models.CharField(max_length=240, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
@@ -53,7 +53,7 @@ class Highlight(models.Model):
     """Paint Fight, Street Food, Lounge Zone... er moto card."""
     title = models.CharField(max_length=60)
     bullets = models.TextField(help_text="Ek line e ekta point")
-    image = models.ImageField(upload_to="highlights/", blank=True)
+    image = models.ImageField(upload_to="highlights/", blank=True, max_length=500)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -70,7 +70,7 @@ class Artist(models.Model):
     name = models.CharField(max_length=80)
     day = models.PositiveSmallIntegerField(default=1)
     genre = models.CharField(max_length=60, blank=True)
-    image = models.ImageField(upload_to="artists/", blank=True)
+    image = models.ImageField(upload_to="artists/", blank=True, max_length=500)
 
     class Meta:
         ordering = ["day", "name"]
