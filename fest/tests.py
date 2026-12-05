@@ -129,6 +129,14 @@ class CommunityPhotoUploadTests(TestCase):
         self.assertContains(gallery_response, photo.image.url)
         self.assertContains(gallery_response, f"{photo.image.url}?download=1")
 
+    def test_homepage_shows_one_day_one_stage_and_contact_details(self):
+        response = self.client.get("/")
+
+        self.assertContains(response, 'data-count="1">1</b><span>DAYS</span>')
+        self.assertContains(response, 'data-count="1">1</b><span>STAGES</span>')
+        self.assertContains(response, 'href="tel:9083835446"')
+        self.assertContains(response, "deeproy.space@yahoo.com")
+
     @override_settings(PHOTO_UPLOADS_OPEN=True)
     def test_local_test_flag_opens_upload_before_fest(self):
         response = self.client.get("/")
