@@ -6,12 +6,43 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from django.core.exceptions import ImproperlyConfigured
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from build_vercel import main as vercel_build
 from .models import CommunityPhoto
 from .storage import VercelBlobStorage
+
+
+class VercelBuildTests(TestCase):
+    @patch.dict(
+        os.environ,
+        {
+            "DJANGO_SUPERUSER_USERNAME": "",
+            "DJANGO_SUPERUSER_EMAIL": "",
+            "DJANGO_SUPERUSER_PASSWORD": "",
+        },
+    )
+    @patch("build_vercel.call_command")
+    def test_build_runs_migrations_without_admin_credentials(self, call_command):
+        vercel_build()
+
+        call_command.assert_called_once_with("migrate", interactive=False)
+
+    @patch.dict(
+        os.environ,
+        {
+            "DJANGO_SUPERUSER_USERNAME": "admin",
+            "DJANGO_SUPERUSER_EMAIL": "",
+            "DJANGO_SUPERUSER_PASSWORD": "",
+        },
+    )
+    @patch("build_vercel.call_command")
+    def test_build_rejects_incomplete_admin_credentials(self, call_command):
+        with self.assertRaises(ImproperlyConfigured):
+            vercel_build()
 
 
 class VercelBlobStorageTests(TestCase):

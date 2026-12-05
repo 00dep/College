@@ -24,15 +24,9 @@ Registrations admin e dekhte parba.
 2. Add a PostgreSQL database through the Vercel Marketplace (for example, Neon) and make sure its `DATABASE_URL` is available to the project.
 3. Generate a `SECRET_KEY` and add it as an environment variable. Set `DEBUG` to `false`.
 4. Create a **public** Vercel Blob store and connect it to this Vercel project. The Blob SDK uses the store's environment credentials; do not put credentials in the repository.
-5. Deploy the project. Vercel serves collected static assets, while gallery and admin-uploaded images are stored in Blob.
-6. To initialize the database or create an admin user, install the Vercel CLI, link this local project with `vercel link`, and run:
-
-   ```powershell
-   vercel env run -e production -- .\.venv\Scripts\python.exe manage.py migrate
-   vercel env run -e production -- .\.venv\Scripts\python.exe manage.py createsuperuser
-   ```
-
-   These commands use production environment variables without writing them to a local file. Visit `https://<your-project>.vercel.app/admin/` to manage the site and photos.
+5. To create the first admin user, add `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, and `DJANGO_SUPERUSER_PASSWORD` as **Production** environment variables. Keep the password secret.
+6. Deploy the project. The Vercel build script runs database migrations and creates that admin user once; it does not change an existing user's password. Vercel serves collected static assets, while gallery and admin-uploaded images are stored in Blob.
+7. Visit `https://<your-project>.vercel.app/admin/` to manage the site and photos.
 
 The new PostgreSQL database starts empty, so add the site's admin-managed content
 again after the first deployment.
