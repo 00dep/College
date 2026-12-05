@@ -28,12 +28,11 @@ Registrations admin e dekhte parba.
 6. To initialize the database or create an admin user, install the Vercel CLI, link this local project with `vercel link`, and run:
 
    ```powershell
-   vercel env pull .env.local --environment=production
-   .\.venv\Scripts\python.exe manage.py migrate
-   .\.venv\Scripts\python.exe manage.py createsuperuser
+   vercel env run -e production -- .\.venv\Scripts\python.exe manage.py migrate
+   vercel env run -e production -- .\.venv\Scripts\python.exe manage.py createsuperuser
    ```
 
-   `manage.py` loads `.env.local` for these commands. Visit `https://<your-project>.vercel.app/admin/` to manage the site and photos.
+   These commands use production environment variables without writing them to a local file. Visit `https://<your-project>.vercel.app/admin/` to manage the site and photos.
 
 The new PostgreSQL database starts empty, so add the site's admin-managed content
 again after the first deployment.
