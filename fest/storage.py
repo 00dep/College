@@ -1,9 +1,7 @@
 import mimetypes
-import os
 import posixpath
 import uuid
 from io import BytesIO
-from urllib.parse import quote
 
 from django.core.exceptions import SuspiciousFileOperation
 from django.core.files.base import File
@@ -42,7 +40,7 @@ class VercelBlobStorage(Storage):
             content_length=content.size,
             content_type=content_type,
         )
-        return result.pathname
+        return result.url
 
     def _open(self, name, mode="rb"):
         if mode != "rb":
@@ -53,10 +51,7 @@ class VercelBlobStorage(Storage):
     def url(self, name):
         if name.startswith(("https://", "http://")):
             return name
-        store_id = os.environ.get("BLOB_STORE_ID")
-        if not store_id:
-            return blob.head_blob(name).url
-        return f"https://{store_id}.public.blob.vercel-storage.com/{quote(name, safe='/')}"
+        return blob.head_blob(name).url
 
     def delete(self, name):
         blob.delete_blob(name)

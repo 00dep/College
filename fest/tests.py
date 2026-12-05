@@ -47,27 +47,33 @@ class VercelBuildTests(TestCase):
 
 class VercelBlobStorageTests(TestCase):
     @patch("fest.storage.blob.put_blob")
-    def test_saves_public_blob_and_builds_delivery_url_from_store_id(self, put_blob):
-        pathname = "gallery/fest-unique.png"
-        put_blob.return_value = SimpleNamespace(pathname=pathname)
+    def test_saves_public_blob_and_uses_sdk_delivery_url(self, put_blob):
+        public_url = "https://store.public.blob.vercel-storage.com/gallery/fest-unique.png"
+        put_blob.return_value = SimpleNamespace(url=public_url)
         image = SimpleUploadedFile("fest.png", b"image bytes", content_type="image/png")
 
         storage = VercelBlobStorage()
         stored_name = storage.save("gallery/fest.png", image)
 
-        self.assertEqual(stored_name, pathname)
+        self.assertEqual(stored_name, public_url)
         self.assertEqual(put_blob.call_args.kwargs["access"], "public")
         self.assertEqual(put_blob.call_args.kwargs["content_type"], "image/png")
-        with patch.dict(os.environ, {"BLOB_STORE_ID": "store"}):
-            self.assertEqual(
-                storage.url(stored_name),
-                "https://store.public.blob.vercel-storage.com/gallery/fest-unique.png",
-            )
+        self.assertEqual(storage.url(stored_name), public_url)
 
-    def test_existing_delivery_urls_do_not_require_blob_lookup(self):
+    @patch("fest.storage.blob.head_blob")
+    def test_resolves_real_public_url_for_saved_blob_path(self, head_blob):
+        public_url = "https://real-store.public.blob.vercel-storage.com/gallery/fest.png"
+        head_blob.return_value = SimpleNamespace(url=public_url)
+
+        self.assertEqual(VercelBlobStorage().url("gallery/fest.png"), public_url)
+        head_blob.assert_called_once_with("gallery/fest.png")
+
+    @patch("fest.storage.blob.head_blob")
+    def test_existing_delivery_urls_do_not_require_blob_lookup(self, head_blob):
         public_url = "https://store.public.blob.vercel-storage.com/gallery/fest.png"
 
         self.assertEqual(VercelBlobStorage().url(public_url), public_url)
+        head_blob.assert_not_called()
 
 
 class CommunityPhotoUploadTests(TestCase):
@@ -121,6 +127,7 @@ class CommunityPhotoUploadTests(TestCase):
 
         gallery_response = self.client.get("/")
         self.assertContains(gallery_response, photo.image.url)
+        self.assertContains(gallery_response, f"{photo.image.url}?download=1")
 
     @override_settings(PHOTO_UPLOADS_OPEN=True)
     def test_local_test_flag_opens_upload_before_fest(self):

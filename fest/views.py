@@ -28,7 +28,7 @@ def home(request):
                 photo_form.save()
                 messages.success(request, "Your photo is now in the gallery!")
                 return redirect("/#memories")
-            messages.error(request, "Please choose a valid image no larger than 5 MB.")
+            messages.error(request, "Please choose a valid image no larger than 4 MB.")
         else:
             form = RegistrationForm(request.POST)
             if form.is_valid():

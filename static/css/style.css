@@ -107,6 +107,7 @@ ul{list-style:none}
 .gallery-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .gallery-photo figcaption{padding:10px 12px;font-size:13px}
 .gallery-photo figcaption small{color:var(--muted)}
+.gallery-download{display:inline-block;margin:0 12px 12px;color:var(--yellow);font-size:12px}
 .gallery-pages{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:28px;font-size:13px}
 .gallery-pages a{color:var(--yellow)}
 .faq details{border-bottom:1px solid #444;padding:18px 0}

@@ -113,6 +113,7 @@
       {% if photo.caption or photo.name %}
       <figcaption>{% if photo.caption %}{{ photo.caption }}{% endif %}{% if photo.name %}<small> — {{ photo.name }}</small>{% endif %}</figcaption>
       {% endif %}
+      <a class="gallery-download" href="{{ photo.image.url }}?download=1" download>Download photo</a>
     </figure>
     {% empty %}
     <p class="muted">No photos yet. Be the first to share a fest memory!</p>
