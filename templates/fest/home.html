@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name }} {{ s.year }}{% endblock %}
+{% block content %}
+
+<header class="nav">
+  <a href="#top" class="logo">FF</a>
+  <nav>
+    <a href="#about">About us</a>
+    <a href="#entertainment">Entertainment</a>
+    <a href="#lineup">Line-up</a>
+    <a href="#memories">Gallery</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contacts</a>
+  </nav>
+  <div class="social">
+    {% if s.instagram %}<a href="{{ s.instagram }}" aria-label="Instagram">IG</a>{% endif %}
+    {% if s.facebook %}<a href="{{ s.facebook }}" aria-label="Facebook">FB</a>{% endif %}
+    {% if s.telegram %}<a href="{{ s.telegram }}" aria-label="Telegram">TG</a>{% endif %}
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-title">
+    <span class="vertical">{{ s.vertical_text }}</span>
+    <h1>
+      <span class="outline">{{ s.year }}</span>
+      <span class="g1">{{ s.name }}</span>
+    </h1>
+  </div>
+  <p class="where">{{ s.location }}<br>{{ s.dates }}</p>
+  <div class="countdown" id="countdown" data-countdown="2026-12-10T10:00:00+05:30" aria-label="Countdown to 10 December at 10 AM">
+    <div><b data-unit="days">0</b><span>Days</span></div>
+    <div><b data-unit="hours">0</b><span>Hours</span></div>
+    <div><b data-unit="minutes">0</b><span>Minutes</span></div>
+    <div><b data-unit="seconds">0</b><span>Seconds</span></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" data-text="ABOUT US"></div></div>
+
+<section class="about" id="about">
+  <div class="about-text">
+    <p>{{ s.about }}</p>
+    <small>{{ s.about_note }}</small>
+  </div>
+  <div class="collage">
+    {% for p in photos %}<img src="{{ p.image.url }}" alt="" class="c{{ forloop.counter }}">
+    {% empty %}<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>{% endfor %}
+  </div>
+</section>
+
+<section class="stats">
+  <div><b data-count="{{ s.days }}">{{ s.days }}</b><span>DAYS</span></div>
+  <div><b data-count="{{ s.stages }}">{{ s.stages }}</b><span>STAGES</span></div>
+  <div><b data-count="{{ s.artists_count }}">{{ s.artists_count }}</b><span>ARTISTS</span></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" data-text="ENTERTAINMENT" id="entertainment"></div></div>
+
+<section class="intro">
+  <h3>WHAT IS WAITING FOR YOU?</h3>
+  <p>{{ s.entertainment_intro }}</p>
+</section>
+
+<section class="grid">
+  {% for h in highlights %}
+  <article class="cell text"><h2>{{ h.title }}</h2>
+    <ul>{% for b in h.bullet_list %}<li>{{ b }}</li>{% endfor %}</ul>
+  </article>
+  <div class="cell pic">{% if h.image %}<img src="{{ h.image.url }}" alt="{{ h.title }}">{% else %}<i class="ph ph{{ forloop.counter0|divisibleby:2|yesno:'a,b' }}"></i>{% endif %}</div>
+  {% endfor %}
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" data-text="LINE-UP" id="lineup"></div></div>
+
+<section class="lineup">
+  {% for day, artists in artists_by_day %}
+  <div class="day"><h2>Day {{ day }}</h2>
+    {% for a in artists %}<p>{{ a.name }}{% if a.genre %} <small>{{ a.genre }}</small>{% endif %}</p>{% endfor %}
+  </div>
+  {% empty %}<p class="muted">Line-up will be announced soon.</p>{% endfor %}
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" data-text="FEST MEMORIES" id="memories"></div></div>
+
+<section class="memories">
+  <div class="memories-heading">
+    <h2>FEST PHOTOS</h2>
+    <p>Share a favorite moment.</p>
+  </div>
+
+  {% for message in messages %}<p class="gallery-message {{ message.tags }}">{{ message }}</p>{% endfor %}
+
+  {% if can_upload_photos %}
+  <form method="post" enctype="multipart/form-data" class="photo-upload">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="upload_photo">
+    <label class="photo-file">
+      {{ photo_form.image }}
+      {% for error in photo_form.image.errors %}<em>{{ error }}</em>{% endfor %}
+    </label>
+    <button class="btn" type="submit">UPLOAD</button>
+    <small>JPG, PNG or WebP · max 5 MB</small>
+  </form>
+  {% else %}
+  <p class="upload-closed">Photo uploads open after the fest on 10 December at 10:00 AM.</p>
+  {% endif %}
+
+  <div class="photo-gallery">
+    {% for photo in community_photos %}
+    <figure class="gallery-photo">
+      <img src="{{ photo.image.url }}" alt="{% if photo.caption %}{{ photo.caption }}{% else %}Fest photo{% endif %}" loading="lazy">
+      {% if photo.caption or photo.name %}
+      <figcaption>{% if photo.caption %}{{ photo.caption }}{% endif %}{% if photo.name %}<small> — {{ photo.name }}</small>{% endif %}</figcaption>
+      {% endif %}
+    </figure>
+    {% empty %}
+    <p class="muted">No photos yet. Be the first to share a fest memory!</p>
+    {% endfor %}
+  </div>
+
+  {% if community_photos.has_other_pages %}
+  <nav class="gallery-pages" aria-label="Gallery pages">
+    {% if community_photos.has_previous %}<a href="?photos={{ community_photos.previous_page_number }}#memories">Newer photos</a>{% endif %}
+    <span>Page {{ community_photos.number }} of {{ community_photos.paginator.num_pages }}</span>
+    {% if community_photos.has_next %}<a href="?photos={{ community_photos.next_page_number }}#memories">Older photos</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" data-text="FAQ"></div></div>
+
+<section class="faq" id="faq">
+  {% for q in faqs %}
+  <details><summary>{{ q.question }}</summary><p>{{ q.answer }}</p></details>
+  {% empty %}<p class="muted">No questions yet.</p>{% endfor %}
+</section>
+
+<footer id="contact">
+  <h2>{{ s.name }} {{ s.year }}</h2>
+  <a href="mailto:{{ s.contact_email }}">{{ s.contact_email }}</a>
+</footer>
+{% endblock %}
